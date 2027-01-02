@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Mary Plaza</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#142C39">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mary Plaza">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+html{background:#24404F}body{margin:0}
+#hold{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:24px;padding:24px;background:linear-gradient(#142C39,#24404F 62%,#3E606F);color:#F3E6CC;font:400 19px/1.45 Georgia,"Times New Roman",serif;text-align:center;transition:opacity .7s}
+#hold>*{transition:opacity .16s}#hold.bye{opacity:0;pointer-events:none;transition-delay:.14s}#hold.bye>*{opacity:0}
+#hold svg{width:84px;height:108px;overflow:visible}
+#hold .k{transform-origin:42px 8px;animation:sw 1.9s ease-in-out infinite}
+@keyframes sw{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+#hold p{max-width:300px;margin:0;text-wrap:balance}
+#hold i{width:168px;height:3px;border-radius:2px;background:rgba(243,217,156,.22);overflow:hidden}
+#hold b{display:block;height:100%;width:3%;background:#F3D99C;transition:width .25s}
+#hold button{min-height:48px;padding:10px 26px;border:0;border-radius:3px;background:#F3D99C;color:#5A1522;font:inherit;cursor:pointer}
+#hold form{display:none;justify-items:center;gap:14px;width:min(300px,80vw)}#hold input{width:100%;box-sizing:border-box;min-height:48px;padding:8px 14px;border:1px solid #C4964A;border-radius:3px;background:rgba(10,24,32,.45);color:#F3E6CC;font:inherit;font-size:17px}
+#hold #again{display:none}#hold.stop .k{animation:none}#hold.stop i{display:none}#hold.again #again{display:block}#hold.ask form{display:grid}
+@media (prefers-reduced-motion:reduce){#hold .k{animation:none}}
+#upd{position:fixed;z-index:31;left:50%;top:calc(12px + var(--sat));transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);min-height:46px;padding:9px 22px 11px;border:0;border-radius:23px;background:#FBF4E6;color:#7E1F2E;font:400 19px/1.2 Forum,Georgia,serif;box-shadow:inset 0 0 0 1px #C4964A,0 14px 30px -12px rgba(20,8,12,.8);cursor:pointer}
+</style>
+</head>
+<body>
+<div id="hold" role="status">
+  <svg viewBox="0 0 84 108" aria-hidden="true"><g class="k"><circle cx="42" cy="8" r="5" fill="none" stroke="#C4964A" stroke-width="3"/><path d="M42 13V26" stroke="#C4964A" stroke-width="3"/><path d="M42 24L66 46V96q0 8-8 8H26q-8 0-8-8V46Z" fill="#7E1F2E"/><path d="M42 30L61 48V95q0 4-4 4H27q-4 0-4-4V48Z" fill="none" stroke="#F3D99C" stroke-width="1.6"/><circle cx="42" cy="41" r="3.6" fill="#F3D99C"/><text x="42" y="81" text-anchor="middle" font-family="Georgia,serif" font-size="23" fill="#F3D99C">MP</text></g></svg>
+  <p>Портье несёт ключ</p><i><b></b></i>
+  <form><input type="text" aria-label="Личная ссылка" placeholder="Личная ссылка" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Открыть</button></form>
+  <button id="again" type="button">Ещё раз</button>
+</div>
+<script>
+(() => {
+'use strict';
+const FILE = 'hf42d1f33d2a9.bin', SIZE = +'12962783', KEY = 'maryplaza.v2', KK = 'maryplaza.k', root = document.documentElement, H = document.getElementById('hold'), $ = s => H.querySelector(s);
+const mem = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
+const FROM = location.hash + '&' + location.search.slice(1), part = (n, s = FROM) => { const m = s.match(new RegExp('[#&?]' + n + '=([\\w-]+)')); return m ? m[1] : ''; }, ALL = part('all') ? '&all=1' : '', safe = f => { try { return f(); } catch (e) { } };
+const HER = !ALL && (part('m') || safe(() => sessionStorage.getItem('maryplaza.m'))) ? '&m=1' : ''; if (HER) safe(() => sessionStorage.setItem('maryplaza.m', '1'));
+const bin = s => atob(s.replace(/-/g, '+').replace(/_/g, '/')), bytes = s => Uint8Array.from(bin(s), c => c.charCodeAt(0));
+const pack = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), unpack = s => new TextDecoder().decode(bytes(s));
+const stop = (t, how) => { H.className = 'stop ' + (how || ''); $('p').textContent = t; };
+$('#again').onclick = () => location.reload();
+$('form').onsubmit = e => { e.preventDefault(); const v = $('input').value.trim(), k = part('k', v) || (/^[\w-]{22}$/.test(v) ? v : ''); if (!k) return stop('Это не похоже на личную ссылку. Скопируй её целиком, вместе с хвостом после решётки.', 'ask'); mem.set(KK, k); history.replaceState(null, '', location.pathname + '#k=' + k); location.reload(); };
+
+const inTg = /tgWebApp(Data|Version)=/.test(FROM) || /"tgWebApp(Data|Version)"/.test(safe(() => sessionStorage.getItem('__telegram__initParams')) || ''); let W = null, CLOUD = null;   // просто ссылка, открытая в браузере Telegram, сюда не попадает
+const at = v => { try { return W.isVersionAtLeast(v); } catch (e) { return false; } };
+const telegram = async () => {
+  const i = location.hash.indexOf('tgWebApp'); if (i > 1) safe(() => history.replaceState(null, '', location.pathname + '#' + location.hash.slice(i)));   // ключ мы уже прочли, скрипту Telegram оставляем только его часть
+  await new Promise(ok => { const s = document.createElement('script'); s.src = 'tg.js'; s.onload = s.onerror = ok; document.head.append(s); });
+  W = window.Telegram && window.Telegram.WebApp; if (!W || !W.initData && (!W.platform || W.platform === 'unknown')) { W = null; return; }   // кнопка под полем ввода открывает отель без подписи (initData пустая): окно от этого не хуже, а облако пробуем, не ответит, живём памятью телефона
+  safe(() => W.ready()); safe(() => W.expand());
+  if (at('6.9')) { safe(() => W.setHeaderColor('#24404F')); safe(() => W.setBackgroundColor('#24404F')); CLOUD = W.CloudStorage; }
+  if (at('7.7')) safe(() => W.disableVerticalSwipes()); if (at('7.10')) safe(() => W.setBottomBarColor('#FBF4E6'));
+  if (at('8.0') && /^(ios|android)/.test(W.platform)) safe(() => W.requestFullscreen());
+  const inset = () => { const a = W.safeAreaInset || {}, b = W.contentSafeAreaInset || {}, px = k => (a[k] || 0) + (b[k] || 0) + 'px'; root.style.setProperty('--sat', px('top')); root.style.setProperty('--sab', px('bottom')); };
+  if (at('8.0')) ['safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged'].forEach(n => safe(() => W.onEvent(n, inset))); inset();
+};
+const sum = v => { let h = 5381; for (let i = 0; i < v.length; i++) h = (h * 33 ^ v.charCodeAt(i)) >>> 0; return v.length + '-' + h.toString(36); };
+const ask = (f, ...a) => new Promise((ok, no) => { setTimeout(() => no(new Error('поздно')), 5000); try { CLOUD[f](...a, (e, v) => (e ? no(e) : ok(v))); } catch (e) { no(e); } });
+let heard = false, busy = false, want = null;
+const cloudGet = async () => {
+  if (!CLOUD) return ''; try {
+    const [n, sign] = String(await ask('getItem', 'sn') || '').split('.'); if (!+n) { heard = true; return ''; }
+    const r = await ask('getItems', Array.from({ length: +n }, (_, i) => 's' + i)), v = Array.from({ length: +n }, (_, i) => r['s' + i] || '').join(''); heard = true; return sum(v) === sign ? v : '';
+  } catch (e) { return ''; }
+};
+const cloudPut = async v => {
+  if (!CLOUD || !heard) return; want = v; if (busy) return; busy = true;
+  while (want !== null) {
+    const s = want.replace(/[^\x20-\x7e]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')), a = s.match(/.{1,4000}/g) || []; want = null;
+    try { for (let i = 0; i < a.length; i++) await ask('setItem', 's' + i, a[i]); await ask('setItem', 'sn', a.length + '.' + sum(s)); } catch (e) { break; }
+  }
+  busy = false;
+};
+
+const read = s => { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
+const both = (l, c) => {
+  const top = (a = {}, b = {}) => { const o = { ...b, ...a }; for (const k in o) if (typeof o[k] === 'number' && typeof (b || {})[k] === 'number') o[k] = Math.max(o[k], b[k]); return o; }, all = (a = [], b = []) => [...new Set([...b, ...a])];
+  return { ...c, ...l, in: l.in || c.in || 0, open: all(l.open, c.open), ph: all(l.ph, c.ph), done: { ...c.done, ...l.done }, data: { ...c.data, ...l.data }, aw: { ...c.aw, ...l.aw }, cp: { ...c.cp, ...l.cp }, n: top(l.n, c.n), gm: top(l.gm, c.gm) };
+};
+let k = '', timer = 0, ready = false; const put = Storage.prototype.setItem;
+const tail = v => { if (!ready || W) return; safe(() => history.replaceState(null, '', location.pathname + '#k=' + k + ALL + HER + (v && v.length < 6000 ? '&s=' + pack(v) : ''))); };
+Storage.prototype.setItem = function (n, v) { put.call(this, n, v); if (n === KEY && this === window.localStorage) { clearTimeout(timer); timer = setTimeout(() => { cloudPut(String(v)); tail(String(v)); }, 1500); if (told) told(); } };
+
+let told = null;
+const diary = async c => {
+  const hex = a => Array.from(a, b => b.toString(16).padStart(2, '0')).join(''), old = mem.get('maryplaza.id'), id = /^[a-f0-9]{16}$/.test(old || '') ? old : hex(crypto.getRandomValues(new Uint8Array(8))), enc = new TextEncoder(); mem.set('maryplaza.id', id);
+  const lock = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode('plaza-log') }, await crypto.subtle.importKey('raw', bytes(k), 'HKDF', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const url = 'https://api.github.com/repos/' + c.r + '/contents/m/' + id + '.txt', head = { Authorization: 'Bearer ' + c.t, Accept: 'application/vnd.github+json' };
+  let sha = mem.get('maryplaza.sha') || '', last = '', hot = null, at = 0, wait = 0, busy2 = false, again = false, dead = false;
+  const now = () => { const s = read(mem.get(KEY)); delete s.sound; return s; }, gist = s => JSON.stringify([s.in || 0, (s.gm || {}).rw ? 1 : 0, Object.entries(s.cp || {}).map(([n, q]) => [n, q.t || 0, q.n || 0, (q.m || []).length])]);   // купон или раф: об этом бот должен узнать сразу
+  const send = async leave => {
+    clearTimeout(wait); wait = 0; const s = now(), v = JSON.stringify(s); if (dead || v === last || v.length > 4e4) return; if (busy2) { again = true; return; } busy2 = true; let miss = false;
+    try {
+      const iv = crypto.getRandomValues(new Uint8Array(12)), z = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, lock, enc.encode(JSON.stringify({ t: Date.now(), s })))); let raw = ''; for (const a of [iv, z]) for (const x of a) raw += String.fromCharCode(x);
+      for (let i = 0; i < 3; i++) {
+        const r = await fetch(url, { method: 'PUT', headers: head, keepalive: leave === 1, body: JSON.stringify({ message: 'm', content: btoa(raw), committer: { name: 'm', email: 'm@localhost' }, ...(sha ? { sha } : {}) }) });
+        if (r.ok) { sha = (await r.json()).content.sha; mem.set('maryplaza.sha', sha); last = v; hot = gist(s); at = Date.now(); break; }
+        if (r.status !== 409 && r.status !== 422) { dead = r.status === 401 || r.status === 403 || r.status === 404; break; }   // ключ отозвали: больше не стучимся
+        const q = await fetch(url, { headers: head, cache: 'no-store' }); sha = q.ok ? (await q.json()).sha : '';
+      }
+    } catch (e) { miss = true; }
+    busy2 = false; if (again) { again = false; told(); } else if (miss && !wait) wait = setTimeout(send, 60000);
+  };
+  told = () => { clearTimeout(wait); wait = setTimeout(send, gist(now()) !== hot ? 1200 : Math.max(12000, 60000 - (Date.now() - at))); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) send(1); }); addEventListener('pagehide', () => send(1)); if (!wait) wait = setTimeout(send, 3500);
+};
+
+const load = async () => {
+  let box = null; try { box = await caches.open('plaza'); const hit = await box.match(FILE); if (hit) { const v = new Uint8Array(await hit.arrayBuffer()); for (const r of await box.keys()) if (!r.url.endsWith(FILE)) await box.delete(r); return v; } } catch (e) { box = null; }
+  const res = await fetch(FILE); if (!res.ok) throw new Error(res.status);
+  const got = new Uint8Array(SIZE), rd = res.body.getReader(); let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; got.set(value, n); n += value.length; $('b').style.width = Math.max(3, Math.round(n / SIZE * 100)) + '%'; }
+  if (n !== SIZE) throw new Error('size');
+  if (box) try { for (const r of await box.keys()) await box.delete(r); await box.put(FILE, new Response(got.slice())); } catch (e) { }
+  return got;
+};
+const open2 = async got => {
+  const key = await crypto.subtle.importKey('raw', bytes(k), 'AES-GCM', false, ['decrypt']), z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: got.subarray(0, 12) }, key, got.subarray(12));
+  return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+};
+// Плёнка: сначала расшифровать, потом класть в память телефона, чтобы битая копия там не застряла. Длину сверяем, только если сайт отдал файл без сжатия: GitHub сжимает .bin сам, и длина в ответе тогда чужая. Целость проверяет сама расшифровка
+const reel = async (name, tick) => {
+  const key = await crypto.subtle.importKey('raw', bytes(k), 'AES-GCM', false, ['decrypt']), film = async g => new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv: g.subarray(0, 12) }, key, g.subarray(12))], { type: 'video/mp4' });
+  let box = null; try { box = await caches.open('plaza-kino'); const hit = await box.match(name); if (hit) return await film(new Uint8Array(await hit.arrayBuffer())); } catch (e) { if (box) try { await box.delete(name); } catch (x) { box = null; } }
+  const res = await fetch(name); if (!res.ok) throw new Error(res.status);
+  const all = res.headers.get('content-encoding') ? 0 : +res.headers.get('content-length') || 0, rd = res.body.getReader(), part2 = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; part2.push(value); n += value.length; if (all) tick(Math.min(.99, n / all)); }
+  if (all && n < all) throw new Error('size'); const got = new Uint8Array(await new Blob(part2).arrayBuffer()), out = await film(got);
+  if (box) try { await box.put(name, new Response(got)); } catch (e) { }
+  return out;
+};
+const shelf = async names => { const box = await caches.open('plaza-kino'); for (const r of await box.keys()) if (!names.some(n => r.url.endsWith(n))) await box.delete(r); };
+const mount = html => {
+  const d = new DOMParser().parseFromString(html, 'text/html'), box = document.createDocumentFragment(), run = [];
+  document.head.append(...d.head.querySelectorAll('style'));
+  [...d.body.childNodes].forEach(n => { if (n.nodeName === 'SCRIPT') run.push(n.textContent); else box.append(n); });
+  document.body.append(box);
+  const css = document.createElement('style');
+  css.textContent = '#room,#checkin{padding-top:var(--sat)}#room{padding-bottom:var(--sab)}#checkin{padding:calc(28px + var(--sat)) 18px calc(28px + var(--sab))}#snap{padding:calc(14px + var(--sat)) 14px calc(14px + var(--sab))}#desk{padding-bottom:calc(11px + var(--sab))}#desk::after{content:"";position:absolute;left:0;right:0;top:100%;height:80px;background:var(--paper)}#say{bottom:calc(96px + var(--sab))}.base{height:calc(86px + var(--sab));padding-bottom:var(--sab)}.gcard{max-height:calc(100% - 24px - var(--sat) - var(--sab))}';
+  document.head.append(css);
+  history.replaceState(null, '', location.pathname + (ALL ? '#proba' : ''));   // хвост адреса отелю мешает, вернём чуть позже
+  run.forEach(t => { const s = document.createElement('script'); s.textContent = t; document.body.append(s); });
+  setTimeout(() => { ready = true; tail(mem.get(KEY)); }, 1500);
+};
+const renew = () => {
+  let next = '', away = 0, came = 0, busy3 = false; const idle = () => !document.hidden && !root.classList.contains('lock');
+  const turn = () => { if (!next || !idle()) return false; safe(() => sessionStorage.setItem('maryplaza.f', next)); location.reload(); return true; };
+  const pill = () => { if (!next || document.getElementById('upd')) return; const u = document.createElement('button'); u.id = 'upd'; u.type = 'button'; u.textContent = 'В отеле кое-что новое. Нажми сюда'; u.onclick = () => { if (!turn()) u.remove(); }; document.body.append(u); };
+  const look = async () => {
+    if (busy3 || next) return; busy3 = true;
+    try {
+      const m = (await (await fetch(location.pathname, { cache: 'no-store' })).text()).match(/FILE = '(h[0-9a-f]{12}\.bin)'/), was = safe(() => sessionStorage.getItem('maryplaza.f'));
+      if (m && m[1] !== FILE && m[1] !== was) { const box = await caches.open('plaza'); if (!await box.match(m[1])) { const r = await fetch(m[1]); if (!r.ok) throw new Error(r.status); await box.put(m[1], r); } next = m[1]; }
+    } catch (e) { }
+    busy3 = false; if (next && !(Date.now() - came < 2500 && turn())) pill();
+  };
+  const seen = () => { if (document.hidden) { away = Date.now(); return; } came = Date.now(); if (next) { turn(); return; } if (away && came - away > 6e4) look(); };
+  document.addEventListener('visibilitychange', seen); addEventListener('pageshow', e => { if (e.persisted) { away = away || 1; seen(); } });
+};
+const back = () => {
+  const B = W && at('6.1') && W.BackButton; if (!B) return;
+  const see = () => { const c = document.getElementById('checkin'); if (root.classList.contains('lock') && !(c && !c.hidden)) B.show(); else B.hide(); };
+  B.onClick(() => { const f = document.activeElement; (f && f !== document.body ? f : document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+  new MutationObserver(see).observe(root, { attributes: true, attributeFilter: ['class'] }); see();
+};
+
+(async () => {
+  k = part('k') || mem.get(KK) || ''; const was = part('s');
+  if (!k) return stop('Отель открывается по личной ссылке. Нажми на неё ещё раз или вставь сюда.', 'ask');
+  if (!window.crypto || !crypto.subtle || !window.DecompressionStream) return stop('Этому браузеру отель не по силам. Обнови телефон или открой ссылку в Safari.');
+  if (inTg) await telegram();
+  let got, html; try { got = await load(); } catch (e) { return stop('Связь с отелем прервалась. Проверь интернет и попробуй ещё раз.', 'again'); }
+  try { html = await open2(got); } catch (e) { return stop('Ключ не подошёл. Открой личную ссылку целиком или вставь её сюда.', 'ask'); }
+  let seed = null; html = html.replace(/<script type="application\/json" id="seed">([^<]*)<\/script>/, (_, j) => { seed = read(j); return ''; });
+  let log = null; html = html.replace(/<script type="application\/json" id="log">([^<]*)<\/script>/, (_, j) => { log = read(j); return ''; });
+  mem.set(KK, k); if (was && !mem.get(KEY)) safe(() => { const v = unpack(was); if (read(v).in) put.call(localStorage, KEY, v); });
+  let late = false; const far = await Promise.race([cloudGet(), new Promise(f => setTimeout(() => { late = true; f(''); }, 4500))]); if (late) CLOUD = null; if (far) safe(() => put.call(localStorage, KEY, JSON.stringify(both(read(mem.get(KEY)), read(far))))); if (seed && !ALL) safe(() => put.call(localStorage, KEY, JSON.stringify(both(read(mem.get(KEY)), seed))));
+  safe(() => navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}));
+  window.__reel = reel; const reels = (html.match(/"k[0-9a-f]{12}\.bin"/g) || []).map(s => s.slice(1, -1)); if (window.caches) shelf(reels).catch(() => {});
+  mount(html); back(); safe(renew); if (HER && log && log.t) diary(log).catch(() => {});
+  await Promise.race([document.fonts ? document.fonts.ready : 0, new Promise(f => setTimeout(f, 1500))]);
+  H.classList.add('bye'); setTimeout(() => H.remove(), 950);
+})();
+})();
+</script>
+</body>
+</html>
